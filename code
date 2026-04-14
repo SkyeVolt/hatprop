@@ -1,0 +1,38 @@
+// Include the required libraries, not sure if I need "YouveBeenNotified" but doesn't hurt to have it just in case. 
+#include "RTC.h"
+#include <Servo.h>
+#include "YouveBeenNotified.h"
+
+// Create the matrix instance and servo motor variables
+Servo prop;
+ServoNotifier notifier(prop); 
+
+// Variables
+int sensorValue = analogRead(A1);
+int propValue;
+
+void setup() {
+  // Initialize Serial Communication
+  Serial.begin(9600);
+
+  prop.attach(A0); // register motor to pin 14
+}
+
+void loop() {
+  // variable for pressure sesnor
+  sensorValue = analogRead(A1); // register button to pin 15
+  // Debugger for pressure sensor
+  Serial.println(sensorValue); 
+    
+  // threshold value checkers, determines behavior of the propeller 
+  if (sensorValue >= 400 && sensorValue < 600) { 
+    propValue = (sensorValue/10); // slight jittery movement
+  } else if (sensorValue >= 600) { 
+    propValue = ((sensorValue/10)+100); 
+    prop.write(propValue); // full 90 degree sweep
+  } else if (sensorValue > 400) {
+    prop.write(0); // blank mode
+  }
+   prop.write(propValue); 
+}
+
